@@ -1,17 +1,15 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Felipe Castro
 package org.gephiplugins.clusteringna;
 
 import javax.swing.JPanel;
 import org.gephi.statistics.spi.Statistics;
 import org.gephi.statistics.spi.StatisticsUI;
+import org.openide.util.NbBundle;
+import org.openide.util.lookup.ServiceProvider;
 
+@ServiceProvider(service = StatisticsUI.class)
 public final class ClusteringNAUI implements StatisticsUI {
-    // Gephi 0.10 asks the task's worker for a result without passing the task.
-    private static final ThreadLocal<String> completedAverage = new ThreadLocal<>();
-
-    static void recordCompletedAverage(String average) {
-        completedAverage.set(average);
-    }
-
     @Override
     public JPanel getSettingsPanel() {
         return null;
@@ -23,7 +21,6 @@ public final class ClusteringNAUI implements StatisticsUI {
 
     @Override
     public void unsetup() {
-        completedAverage.remove();
     }
 
     @Override
@@ -34,23 +31,22 @@ public final class ClusteringNAUI implements StatisticsUI {
     @Override
     @Deprecated
     public String getValue() {
-        String average = completedAverage.get();
-        return average == null ? "" : average;
+        return "";
     }
 
-    // Gephi 0.11.3+ supplies the completed task directly.
+    @Override
     public String getValue(Statistics statistics) {
         return ((ClusteringNAStatistics) statistics).averageLabel();
     }
 
     @Override
     public String getDisplayName() {
-        return ClusteringNAStatistics.NAME;
+        return ClusteringNAStatistics.displayName();
     }
 
     @Override
     public String getShortDescription() {
-        return "Calcula o coeficiente local no grafo visível e exibe NA para nós com menos de dois vizinhos distintos.";
+        return NbBundle.getMessage(ClusteringNAUI.class, "ClusteringNAUI.description");
     }
 
     @Override

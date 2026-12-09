@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Felipe Castro
 package org.gephiplugins.clusteringna;
 
 import java.util.Arrays;

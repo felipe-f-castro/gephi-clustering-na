@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Felipe Castro
 package org.gephiplugins.clusteringna;
 
 import java.text.DecimalFormat;
@@ -14,11 +16,14 @@ import org.gephi.statistics.spi.Statistics;
 import org.gephi.utils.longtask.spi.LongTask;
 import org.gephi.utils.progress.Progress;
 import org.gephi.utils.progress.ProgressTicket;
+import org.openide.util.NbBundle;
 
 public final class ClusteringNAStatistics implements Statistics, LongTask {
     public static final String DISPLAY_ID = "clustering_na_display";
     public static final String NUMERIC_ID = "clustering_na_numeric";
-    static final String NAME = "Clustering Coefficient (NA)";
+    static String displayName() {
+        return NbBundle.getMessage(ClusteringNAStatistics.class, "ClusteringNAStatistics.name");
+    }
 
     private ProgressTicket progress;
     private volatile boolean cancelled;
@@ -53,10 +58,8 @@ public final class ClusteringNAStatistics implements Statistics, LongTask {
             writeValues(model, nodes, ordinals, calculated);
             visibleNodes = nodes.length;
             result = calculated;
-            ClusteringNAUI.recordCompletedAverage(averageLabel());
         } catch (CancellationException ex) {
             // No attribute is created or modified before the commit.
-            ClusteringNAUI.recordCompletedAverage("NA");
         } finally {
             synchronized (this) {
                 computing = false;
@@ -99,10 +102,10 @@ public final class ClusteringNAStatistics implements Statistics, LongTask {
         Column numeric = checkedColumn(table, NUMERIC_ID, Double.class);
         Column display = checkedColumn(table, DISPLAY_ID, String.class);
         if (numeric == null) {
-            numeric = table.addColumn(NUMERIC_ID, "Clustering Coefficient (numeric)", Double.class, null);
+            numeric = table.addColumn(NUMERIC_ID, NbBundle.getMessage(ClusteringNAStatistics.class, "ClusteringNAStatistics.numericColumn"), Double.class, null);
         }
         if (display == null) {
-            display = table.addColumn(DISPLAY_ID, NAME, String.class, null);
+            display = table.addColumn(DISPLAY_ID, displayName(), String.class, null);
         }
         for (int i = 0; i < nodes.length; i++) {
             double coefficient = calculated.value(i);
@@ -127,7 +130,7 @@ public final class ClusteringNAStatistics implements Statistics, LongTask {
         Column column = table.getColumn(id);
         if (column != null && (column.getTypeClass() != type || column.isReadOnly()
                 || column.getDefaultValue() != null)) {
-            throw new IllegalStateException("A coluna " + id + " já existe com uma configuração incompatível.");
+            throw new IllegalStateException(NbBundle.getMessage(ClusteringNAStatistics.class, "ClusteringNAStatistics.incompatibleColumn", id));
         }
         return column;
     }
@@ -162,12 +165,13 @@ public final class ClusteringNAStatistics implements Statistics, LongTask {
     @Override
     public String getReport() {
         if (result == null) {
-            return "<html><body><p>Cálculo cancelado.</p></body></html>";
+            return "<html><body><p>"
+                    + NbBundle.getMessage(ClusteringNAStatistics.class, "ClusteringNAStatistics.cancelled")
+                    + "</p></body></html>";
         }
-        return "<html><body><h1>Clustering Coefficient (NA)</h1>"
-                + "<p>Coeficiente local médio: " + averageLabel() + "</p>"
-                + "<p>Nós incluídos na média: " + result.definedCount() + "</p>"
-                + "<p>Nós com menos de dois vizinhos distintos (NA): "
-                + (visibleNodes - result.definedCount()) + "</p></body></html>";
+        return "<html><body><h1>" + displayName() + "</h1>"
+                + "<p>" + NbBundle.getMessage(ClusteringNAStatistics.class, "ClusteringNAStatistics.average", averageLabel()) + "</p>"
+                + "<p>" + NbBundle.getMessage(ClusteringNAStatistics.class, "ClusteringNAStatistics.defined", result.definedCount()) + "</p>"
+                + "<p>" + NbBundle.getMessage(ClusteringNAStatistics.class, "ClusteringNAStatistics.undefined", visibleNodes - result.definedCount()) + "</p></body></html>";
     }
 }

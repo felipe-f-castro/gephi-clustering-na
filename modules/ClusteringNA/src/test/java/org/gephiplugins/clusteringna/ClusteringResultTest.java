@@ -1,41 +1,36 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Felipe Castro
 package org.gephiplugins.clusteringna;
 
 import java.util.Arrays;
 import java.util.Random;
 import java.util.concurrent.CancellationException;
+import org.junit.Test;
 
-/** Dependency-free test entry point: run this class's main method. */
 public final class ClusteringResultTest {
-    public static void main(String[] args) {
-        emptyAndSingleNeighbor();
-        triangleWithLeafAndOpenWedge();
-        directedTransitiveAndReciprocalArcs();
-        compareRandomSnapshotsWithDefinition();
-        recomputeChangedSnapshot();
-        largeStar();
-        cancellation();
-        System.out.println("ClusteringResult tests passed");
-    }
-
-    private static void emptyAndSingleNeighbor() {
+    @Test
+    public void emptyAndSingleNeighbor() {
         expect(new int[0][], false);
         expect(new int[][] { {0}, {2, 2, 1}, {1}, null }, true,
                 Double.NaN, Double.NaN, Double.NaN, Double.NaN);
     }
 
-    private static void triangleWithLeafAndOpenWedge() {
+    @Test
+    public void triangleWithLeafAndOpenWedge() {
         // Triangle 0-1-2, two additional neighbors of 0, a leaf on 3, and isolate 6.
         expect(new int[][] { {0, 1, 1, 2, 3, 4}, {0, 2}, {1}, {5}, {}, {}, {} }, false,
                 1.0 / 6.0, 1, 1, 0, Double.NaN, Double.NaN, Double.NaN);
     }
 
-    private static void directedTransitiveAndReciprocalArcs() {
+    @Test
+    public void directedTransitiveAndReciprocalArcs() {
         expect(new int[][] { {1, 2}, {2}, {} }, true, 0.5, 0.5, 0.5);
         expect(new int[][] { {1, 1, 2, 0}, {0, 2}, {} }, true, 0.5, 0.5, 1);
         expect(new int[][] { {1, 2}, {0, 2}, {0, 1} }, true, 1, 1, 1);
     }
 
-    private static void compareRandomSnapshotsWithDefinition() {
+    @Test
+    public void compareRandomSnapshotsWithDefinition() {
         Random random = new Random(1964);
         for (int run = 0; run < 250; run++) {
             int size = 1 + random.nextInt(18);
@@ -75,14 +70,16 @@ public final class ClusteringResultTest {
         }
     }
 
-    private static void recomputeChangedSnapshot() {
+    @Test
+    public void recomputeChangedSnapshot() {
         int[][] snapshot = { {1, 2}, {2}, {} };
         expect(snapshot, false, 1, 1, 1);
         snapshot[1] = null;
         expect(snapshot, false, 0, Double.NaN, Double.NaN);
     }
 
-    private static void largeStar() {
+    @Test
+    public void largeStar() {
         int size = 100_001;
         int[][] star = new int[size][];
         star[0] = new int[size - 1];
@@ -96,7 +93,8 @@ public final class ClusteringResultTest {
         }
     }
 
-    private static void cancellation() {
+    @Test
+    public void cancellation() {
         int[] checks = {0};
         try {
             ClusteringResult.compute(new int[][] { {1, 2}, {2}, {} }, true, () -> ++checks[0] == 3);
