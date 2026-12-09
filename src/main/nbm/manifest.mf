@@ -1,0 +1,5 @@
+Manifest-Version: 1.0
+OpenIDE-Module-Name: Clustering Coefficient (NA)
+OpenIDE-Module-Display-Category: Metric
+OpenIDE-Module-Short-Description: Local clustering with NA for undefined coefficients.
+
